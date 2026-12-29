@@ -1,8 +1,21 @@
-import config from '../lib/booking-config.json';
-import { bookingDestination, introEmail } from '../lib/booking';
+import defaultConfig from '../lib/booking-config.json';
+import {
+  type BookingConfig,
+  type BookingSurface,
+  bookingDestinations,
+  introEmail,
+} from '../lib/booking';
 
-export default function IntroCallLink({ className }: { className?: string }) {
-  const destination = bookingDestination(config.calBookingUrl);
+export default function IntroCallLink({
+  className,
+  surface = 'homepage',
+  bookingConfig = defaultConfig,
+}: {
+  className?: string;
+  surface?: BookingSurface;
+  bookingConfig?: BookingConfig;
+}) {
+  const destination = bookingDestinations(bookingConfig)[surface];
   return (
     <a className={className} href={destination}>
       {destination === introEmail

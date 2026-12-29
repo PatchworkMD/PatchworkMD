@@ -1,12 +1,16 @@
-# Referral operations — draft for Austin
+# Referral operations: draft for Austin
 
 Status: internal operating draft. No referral offer is published and no reward has been promised.
 
 ## Patchy launch gate
 
-Austin’s grill 02:30 instruction: Patchy takes real leads only after the site and Cal.com booking are live. Keep real-lead intake disabled until the production site is reachable and its booking CTAs open the confirmed live event, with booking confirmation, rescheduling, and cancellation verified. A draft PR, preview, or email fallback does not satisfy this gate. Record the production URL, event URL, verification date, and release owner in the private operating record before enabling intake. Do not store lead data here.
+Patchy takes real leads only after the site and Cal.com booking are live. Keep real-lead intake disabled until the production site is reachable and its booking CTAs open the confirmed live events, with booking confirmation, rescheduling, and cancellation verified. A draft PR, preview, or email fallback does not satisfy this gate. Record the production URL, event URLs, verification date, and release owner outside this public repository before enabling intake. Do not store lead data here.
 
-The event-creation bot creates the Cal.com event using Austin sign-in and hands back its URL and settings. Event creation alone does not enable Patchy.
+Creating a Cal.com event alone does not enable Patchy.
+
+## Standard offer
+
+PatchworkMD Ops: Pilot $750; Care $500/month after the pilot. Prices come from `lib/ops-pricing.ts` and `/ops`; quote them from there rather than retyping them. Deposit terms and any referral reward tied to these amounts still need Austin's approved terms.
 
 ## Intake
 

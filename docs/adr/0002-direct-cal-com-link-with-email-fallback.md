@@ -17,3 +17,4 @@ All booking links read one validated value, `calBookingUrl` in `lib/booking-conf
 - The label is honest: "Request an intro call" for email, "Book an intro call" for Cal.com.
 - Switching provider means changing `lib/booking.ts` validation and its tests.
 - Setup and release checks: [docs/operations/intro-calls.md](../operations/intro-calls.md).
+- Amended by [ADR 0003](0003-separate-homepage-and-ops-bookings.md): free homepage intro calls stay on `calBookingUrl` and PatchworkMD Ops bookings on `/ops` use `opsCalBookingUrl`.

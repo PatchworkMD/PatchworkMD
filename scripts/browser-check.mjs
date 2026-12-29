@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import { after, before, describe, test } from 'node:test';
 import { chromium } from 'playwright-core';
+import { bookingDestinations, introEmail } from '../lib/booking.ts';
 import { availabilityOf, stageOf } from '../lib/products.ts';
+import { opsPricing } from '../lib/ops-pricing.ts';
 import {
   assertNothingServing,
   startSite,
@@ -14,6 +17,16 @@ const base = process.env.SITE_CHECK_URL ?? `http://127.0.0.1:${port}`;
 const output = new URL('../outputs/browser-check/', import.meta.url);
 const shot = (name) => new URL(`${name}.png`, output).pathname;
 const widths = [1440, 390, 320];
+const destinations = bookingDestinations(
+  JSON.parse(
+    readFileSync(
+      new URL('../lib/booking-config.json', import.meta.url),
+      'utf8',
+    ),
+  ),
+);
+const expectedBookingLabel = (destination) =>
+  destination === introEmail ? 'Request an intro call' : 'Book an intro call';
 let site;
 let browser;
 
@@ -394,6 +407,49 @@ describe('2DO landing page', () => {
   });
 });
 
+describe('PatchworkMD Ops pricing', () => {
+  test('one pricing block states config prices plainly and ends in the intro-call CTA', async () => {
+    const { page, errors } = await open('/ops');
+    const html = await page.content();
+    assert.ok(
+      html.includes('<link rel="canonical" href="https://patchworkmd.dev/ops"'),
+    );
+    const block = page.locator('.ops-pricing');
+    assert.equal(await block.count(), 1);
+    const text = await page.locator('main').innerText();
+    const amounts = [...text.matchAll(/\$(\d[\d,]*)/g)].map(([, n]) =>
+      Number(n.replaceAll(',', '')),
+    );
+    const allowed = Object.values(opsPricing);
+    assert.ok(amounts.length > 0);
+    assert.deepEqual(
+      amounts.filter((amount) => !allowed.includes(amount)),
+      [],
+      'every price on the page is a config price',
+    );
+    for (const price of allowed)
+      assert.ok(amounts.includes(price), `${price} is shown`);
+    assert.doesNotMatch(
+      text,
+      /limited|spots? left|only \d+|hurry|act now|today only|expires/i,
+    );
+    assert.doesNotMatch(text, /deposit|taken by Cal\.com/i);
+    const last = block.locator(':scope > :last-child');
+    assert.equal(
+      await last.getAttribute('class'),
+      'intro-call-button',
+      'block ends in the CTA',
+    );
+    assert.equal(await last.getAttribute('href'), destinations.ops);
+    assert.match(
+      ((await last.textContent()) ?? '').trim(),
+      new RegExp(`^${expectedBookingLabel(destinations.ops)}\\b`),
+    );
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+});
+
 describe('layout, keyboard, and booking at every width', () => {
   for (const width of widths) {
     test(`${width}px: no overflow, skip link first, booking targets usable`, async () => {
@@ -409,9 +465,10 @@ describe('layout, keyboard, and booking at every width', () => {
       const calls = page.locator('.intro-call-button');
       assert.equal(await calls.count(), 2);
       for (const link of await calls.all()) {
+        assert.equal(await link.getAttribute('href'), destinations.homepage);
         assert.match(
-          await link.getAttribute('href'),
-          /^(mailto:hello@patchworkmd.dev\?subject=Project%20intro|https:\/\/cal\.com\/)/,
+          ((await link.textContent()) ?? '').trim(),
+          new RegExp(`^${expectedBookingLabel(destinations.homepage)}\\b`),
         );
         const box = await link.boundingBox();
         assert.ok(
@@ -441,9 +498,30 @@ describe('layout, keyboard, and booking at every width', () => {
         '/2do',
         '/2do/privacy',
         '/2do/support',
+        '/ops',
       ]) {
         await page.goto(base + path, { waitUntil: 'networkidle' });
         assert.equal(await overflows(page), false, `${path} overflow`);
+        if (path === '/ops') {
+          const opsCall = page.locator('.intro-call-button');
+          assert.equal(await opsCall.count(), 1);
+          assert.equal(await opsCall.getAttribute('href'), destinations.ops);
+          assert.match(
+            ((await opsCall.textContent()) ?? '').trim(),
+            new RegExp(`^${expectedBookingLabel(destinations.ops)}\\b`),
+          );
+          const box = await opsCall.boundingBox();
+          assert.ok(
+            box && box.height >= 44 && box.x >= 0 && box.x + box.width <= width,
+          );
+          await opsCall.focus();
+          assert.notEqual(
+            await opsCall.evaluate(
+              (link) => getComputedStyle(link).outlineStyle,
+            ),
+            'none',
+          );
+        }
         await page.screenshot({
           path: shot(`${path.slice(1).replaceAll('/', '-')}-${width}`),
           fullPage: true,
