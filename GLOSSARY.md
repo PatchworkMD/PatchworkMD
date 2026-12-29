@@ -29,7 +29,7 @@ The admin-automation service for small businesses, presented at `/ops`. It is a 
 _Avoid_: agency, retainer
 
 **Pilot**:
-The first, fixed-price PatchworkMD Ops engagement, scoped in writing before work starts. Booked with a deposit; the rest is due on delivery.
+The first, fixed-price PatchworkMD Ops engagement, scoped in writing before work starts.
 _Avoid_: trial, sprint
 
 **Care**:

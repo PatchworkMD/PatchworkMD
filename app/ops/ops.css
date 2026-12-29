@@ -20,7 +20,3 @@
   font-size: clamp(30px, 4vw, 40px);
   letter-spacing: -0.03em;
 }
-.ops-deposit {
-  margin-bottom: 16px;
-  font-weight: 600;
-}

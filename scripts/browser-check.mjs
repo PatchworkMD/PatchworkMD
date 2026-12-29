@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import { after, before, describe, test } from 'node:test';
 import { chromium } from 'playwright-core';
+import { bookingDestinations, introEmail } from '../lib/booking.ts';
 import { availabilityOf, stageOf } from '../lib/products.ts';
 import { opsPricing } from '../lib/ops-pricing.ts';
 import {
@@ -15,6 +17,16 @@ const base = process.env.SITE_CHECK_URL ?? `http://127.0.0.1:${port}`;
 const output = new URL('../outputs/browser-check/', import.meta.url);
 const shot = (name) => new URL(`${name}.png`, output).pathname;
 const widths = [1440, 390, 320];
+const destinations = bookingDestinations(
+  JSON.parse(
+    readFileSync(
+      new URL('../lib/booking-config.json', import.meta.url),
+      'utf8',
+    ),
+  ),
+);
+const expectedBookingLabel = (destination) =>
+  destination === introEmail ? 'Request an intro call' : 'Book an intro call';
 let site;
 let browser;
 
@@ -421,16 +433,17 @@ describe('PatchworkMD Ops pricing', () => {
       text,
       /limited|spots? left|only \d+|hurry|act now|today only|expires/i,
     );
-    assert.doesNotMatch(text, /taken by Cal\.com/, 'no Cal.com URL yet');
+    assert.doesNotMatch(text, /deposit|taken by Cal\.com/i);
     const last = block.locator(':scope > :last-child');
     assert.equal(
       await last.getAttribute('class'),
       'intro-call-button',
       'block ends in the CTA',
     );
+    assert.equal(await last.getAttribute('href'), destinations.ops);
     assert.match(
-      await last.getAttribute('href'),
-      /^mailto:hello@patchworkmd\.dev\?subject=Project%20intro$/,
+      ((await last.textContent()) ?? '').trim(),
+      new RegExp(`^${expectedBookingLabel(destinations.ops)}\\b`),
     );
     assert.deepEqual(errors, []);
     await page.close();
@@ -452,9 +465,10 @@ describe('layout, keyboard, and booking at every width', () => {
       const calls = page.locator('.intro-call-button');
       assert.equal(await calls.count(), 2);
       for (const link of await calls.all()) {
+        assert.equal(await link.getAttribute('href'), destinations.homepage);
         assert.match(
-          await link.getAttribute('href'),
-          /^(mailto:hello@patchworkmd.dev\?subject=Project%20intro|https:\/\/cal\.com\/)/,
+          ((await link.textContent()) ?? '').trim(),
+          new RegExp(`^${expectedBookingLabel(destinations.homepage)}\\b`),
         );
         const box = await link.boundingBox();
         assert.ok(
@@ -488,6 +502,26 @@ describe('layout, keyboard, and booking at every width', () => {
       ]) {
         await page.goto(base + path, { waitUntil: 'networkidle' });
         assert.equal(await overflows(page), false, `${path} overflow`);
+        if (path === '/ops') {
+          const opsCall = page.locator('.intro-call-button');
+          assert.equal(await opsCall.count(), 1);
+          assert.equal(await opsCall.getAttribute('href'), destinations.ops);
+          assert.match(
+            ((await opsCall.textContent()) ?? '').trim(),
+            new RegExp(`^${expectedBookingLabel(destinations.ops)}\\b`),
+          );
+          const box = await opsCall.boundingBox();
+          assert.ok(
+            box && box.height >= 44 && box.x >= 0 && box.x + box.width <= width,
+          );
+          await opsCall.focus();
+          assert.notEqual(
+            await opsCall.evaluate(
+              (link) => getComputedStyle(link).outlineStyle,
+            ),
+            'none',
+          );
+        }
         await page.screenshot({
           path: shot(`${path.slice(1).replaceAll('/', '-')}-${width}`),
           fullPage: true,

@@ -1,14 +1,12 @@
 import { pageMetadata } from '../../lib/seo';
 import { SiteFooter, SiteHeader } from '../../components/SiteChrome';
 import IntroCallLink from '../../components/IntroCallLink';
-import DepositNote from '../../components/DepositNote';
-import config from '../../lib/booking-config.json';
-import { balanceOnDelivery, opsPricing, usd } from '../../lib/ops-pricing';
+import { opsPricing, usd } from '../../lib/ops-pricing';
 import './ops.css';
 
 export const metadata = pageMetadata(
-  'PatchworkMD Ops — admin automation for small businesses',
-  `A ${usd(opsPricing.pilot)} pilot that automates the admin work slowing your business down, then ${usd(opsPricing.care)} a month for ongoing care if you choose it.`,
+  'PatchworkMD Ops: less routine admin for small businesses',
+  `Less routine admin work for you, and an easier time keeping track of the books. Start with a ${usd(opsPricing.pilot)} pilot, then ${usd(opsPricing.care)} a month for ongoing care if you want it.`,
   '/ops',
   'patchwork',
 );
@@ -21,40 +19,82 @@ export default function Ops() {
         <section className="intro">
           <div>
             <p className="eyebrow">PatchworkMD Ops</p>
-            <h1>Less admin, done for you.</h1>
+            <h1>Less routine admin work for you.</h1>
             <p className="bio">
-              I set up automation for the admin work that slows a small business
-              down: intake, scheduling, follow-ups, document handling, and inbox
-              triage.
+              Easier to keep track of the books, fewer loose ends, and more time
+              for the work you actually want to do. I’m Austin. I run
+              PatchworkMD, and I set up practical help for the repetitive parts
+              of running a small business.
             </p>
           </div>
         </section>
         <section>
-          <h2>How it works</h2>
+          <h2>What I take off your plate</h2>
           <p>
-            We start with a pilot. Before I begin, we agree in writing on the
-            exact work it covers. After the pilot, you can keep me on for
-            ongoing care.
+            Tell me what keeps getting pushed to the bottom of your list. I’ll
+            build something simple around how you already work, and handle the
+            parts that keep coming back every week.
+          </p>
+          <ul>
+            <li>
+              <strong>Invoices and receipts.</strong> Sending them out,
+              collecting the missing ones, and keeping the paper trail straight
+              for tax time.
+            </li>
+            <li>
+              <strong>The books.</strong> Sorting expenses, matching payments,
+              and flagging odd entries so month-end is a short check-in, not a
+              scramble.
+            </li>
+            <li>
+              <strong>Intake and scheduling.</strong> New customer forms,
+              appointment reminders, and the back-and-forth around reschedules.
+            </li>
+            <li>
+              <strong>Follow-ups.</strong> Quotes that went quiet, unpaid
+              invoices, and the check-ins you keep meaning to send.
+            </li>
+            <li>
+              <strong>Inbox.</strong> Sorting what matters, filing the rest, and
+              drafting the replies you write over and over.
+            </li>
+          </ul>
+        </section>
+        <section>
+          <h2>How it starts</h2>
+          <p>
+            We start with a pilot. We’ll talk through what’s piling up, pick the
+            first thing to fix, and agree in writing on exactly what I’ll do
+            before I begin. After the pilot, you decide whether ongoing care
+            makes sense for you.
           </p>
         </section>
         <section className="ops-pricing" aria-labelledby="ops-pricing-title">
-          <h2 id="ops-pricing-title">Pricing</h2>
+          <h2 id="ops-pricing-title">What it costs</h2>
           <dl>
             <div>
               <dt>Pilot</dt>
               <dd className="ops-price">{usd(opsPricing.pilot)}</dd>
               <dd>
-                {`${usd(opsPricing.deposit)} to book: the deposit is paid when you book, and the other ${usd(balanceOnDelivery)} is due on delivery.`}
+                A fixed-price first project. We agree on the exact work and the
+                price in writing before I start.
               </dd>
             </div>
             <div>
               <dt>Care</dt>
               <dd className="ops-price">{`${usd(opsPricing.care)} a month`}</dd>
-              <dd>Ongoing care after the pilot, if you choose it.</dd>
+              <dd>
+                Ongoing help after the pilot, if you want me to keep things tidy
+                and take the next batch of admin off your plate.
+              </dd>
             </div>
           </dl>
-          <DepositNote bookingUrl={config.calBookingUrl} />
-          <IntroCallLink className="intro-call-button" />
+          <p>
+            Tell me what’s on your plate. We’ll have a short call, and if it
+            looks like a good fit, I’ll send over a simple plan for the first
+            project. If I can’t help, I’ll say so.
+          </p>
+          <IntroCallLink surface="ops" className="intro-call-button" />
         </section>
       </main>
       <SiteFooter />

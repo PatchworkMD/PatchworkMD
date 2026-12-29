@@ -27,6 +27,13 @@ registerHooks({
     return nextResolve(specifier, context);
   },
   load(url, context, nextLoad) {
+    if (url.endsWith('.json') && !url.includes('/node_modules/')) {
+      return {
+        format: 'json',
+        shortCircuit: true,
+        source: readFileSync(new URL(url), 'utf8'),
+      };
+    }
     if (/\.tsx?$/.test(url) && !url.includes('/node_modules/')) {
       return {
         format: 'module',
@@ -196,13 +203,117 @@ test('the 2DO beta button waits for the TestFlight link, then links to it', asyn
   assert.doesNotMatch(open, /<button/);
 });
 
-test('the Cal.com deposit line shows only when a booking URL is configured', async () => {
-  const { default: DepositNote } =
-    await import('../components/DepositNote.tsx');
-  assert.equal(html(DepositNote, { bookingUrl: '' }), '');
-  assert.match(
-    html(DepositNote, { bookingUrl: 'https://cal.com/austin/ops-pilot' }),
-    />Deposit: \$375, taken by Cal\.com at booking<\//,
+test('homepage and Ops booking links cover neither, either, and both synthetic destinations', async () => {
+  const { default: IntroCallLink } =
+    await import('../components/IntroCallLink.tsx');
+  const { bookingDestinations, introEmail } = await import('../lib/booking.ts');
+
+  const checkedIn = bookingDestinations(
+    JSON.parse(
+      readFileSync(
+        new URL('../lib/booking-config.json', import.meta.url),
+        'utf8',
+      ),
+    ),
+  );
+  const labelFor = (href) =>
+    href === introEmail ? 'Request an intro call' : 'Book an intro call';
+
+  for (const { props, expectedHref } of [
+    {
+      props: { className: 'intro-call-button' },
+      expectedHref: checkedIn.homepage,
+    },
+    {
+      props: { surface: 'ops', className: 'intro-call-button' },
+      expectedHref: checkedIn.ops,
+    },
+  ]) {
+    const markup = html(IntroCallLink, props);
+    const [link] = elements(markup);
+    assert.equal(link.role, 'link');
+    assert.ok(markup.includes(`href="${expectedHref}"`));
+    assert.ok(markup.includes(labelFor(expectedHref)));
+    assert.match(markup, /<span aria-hidden="true">↗<\/span>/);
+    assert.doesNotMatch(markup, /deposit/i);
+  }
+
+  const freeUrl = 'https://cal.com/example/free-intro';
+  const opsUrl = 'https://cal.com/example/ops-intro';
+
+  for (const scenario of [
+    {
+      name: 'neither configured',
+      bookingConfig: { calBookingUrl: '', opsCalBookingUrl: '' },
+      homepageHref: introEmail,
+      opsHref: introEmail,
+    },
+    {
+      name: 'only free homepage configured',
+      bookingConfig: { calBookingUrl: `${freeUrl}/`, opsCalBookingUrl: '' },
+      homepageHref: freeUrl,
+      opsHref: introEmail,
+    },
+    {
+      name: 'only Ops configured',
+      bookingConfig: { calBookingUrl: '', opsCalBookingUrl: `${opsUrl}/` },
+      homepageHref: introEmail,
+      opsHref: opsUrl,
+    },
+    {
+      name: 'both configured',
+      bookingConfig: { calBookingUrl: freeUrl, opsCalBookingUrl: opsUrl },
+      homepageHref: freeUrl,
+      opsHref: opsUrl,
+    },
+  ]) {
+    const homepageCta = html(IntroCallLink, {
+      className: 'intro-call-button',
+      bookingConfig: scenario.bookingConfig,
+    });
+    const opsCta = html(IntroCallLink, {
+      surface: 'ops',
+      className: 'intro-call-button',
+      bookingConfig: scenario.bookingConfig,
+    });
+
+    assert.equal(elements(homepageCta)[0].role, 'link', scenario.name);
+    assert.ok(
+      homepageCta.includes(`href="${scenario.homepageHref}"`),
+      scenario.name,
+    );
+    assert.ok(
+      homepageCta.includes(labelFor(scenario.homepageHref)),
+      scenario.name,
+    );
+    assert.doesNotMatch(homepageCta, /deposit/i, scenario.name);
+
+    assert.equal(elements(opsCta)[0].role, 'link', scenario.name);
+    assert.ok(opsCta.includes(`href="${scenario.opsHref}"`), scenario.name);
+    assert.ok(opsCta.includes(labelFor(scenario.opsHref)), scenario.name);
+    assert.doesNotMatch(opsCta, /deposit/i, scenario.name);
+  }
+
+  assert.throws(
+    () =>
+      html(IntroCallLink, {
+        bookingConfig: {
+          calBookingUrl: opsUrl,
+          opsCalBookingUrl: `${opsUrl}/`,
+        },
+      }),
+    /separate Cal\.com events/,
+  );
+  assert.throws(
+    () =>
+      html(IntroCallLink, {
+        surface: 'ops',
+        bookingConfig: {
+          calBookingUrl: freeUrl,
+          opsCalBookingUrl: 'https://cal.com/example//ops-intro',
+        },
+      }),
+    /direct HTTPS cal\.com/,
   );
 });
 

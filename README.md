@@ -40,4 +40,4 @@ I move between SwiftUI and AppKit, React and TypeScript, Python and FastAPI, and
 
 Use Node 22.15.0 or newer (the test loader requires `node:module.registerHooks`) and `npm ci`. Run `npm run dev` locally; verify changes with `npm test`, `npm run lint`, `npx tsc --noEmit`, and `npm run build`.
 
-Intro-call links use `lib/booking-config.json`. An empty URL opens an email request; a confirmed Cal.com event enables hosted booking. See [setup and release checks](docs/operations/intro-calls.md) and the [internal referral operations draft](docs/operations/referrals.md). Never put prospect information in this repository.
+Booking links use `lib/booking-config.json`, with separate keys for free homepage intro calls and PatchworkMD Ops on `/ops`. Each empty key opens an email request until a confirmed Cal.com event URL is set. See [setup and release checks](docs/operations/intro-calls.md) and the [referral operations draft](docs/operations/referrals.md). Never put prospect information in this repository.

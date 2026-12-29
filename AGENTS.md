@@ -6,7 +6,7 @@ Read `CONTEXT.md`, `GLOSSARY.md`, and `docs/adr/` first. `STATUS.md` holds the c
 
 - `app/page.tsx`: homepage. `app/[product]/page.tsx`: Product pages from the catalogue. `app/orbit/` and `app/openngp/`: hand-built Product pages.
 - `lib/products.ts`: the Product catalogue (name, Stage, availability, Release status, links) and `resolveProduct`, the product route's seam. Pages read shared facts through `stageOf` and `availabilityOf`; editorial copy stays in the page.
-- `lib/booking.ts`, `lib/booking-config.json`: intro-call destination ([ADR 0002](docs/adr/0002-direct-cal-com-link-with-email-fallback.md)).
+- `lib/booking.ts`, `lib/booking-config.json`: separate free homepage and PatchworkMD Ops booking destinations ([ADR 0002](docs/adr/0002-direct-cal-com-link-with-email-fallback.md), [ADR 0003](docs/adr/0003-separate-homepage-and-ops-bookings.md)).
 - `components/`: site chrome and motion artwork. `components/ui/` is a generated shadcn kit no page imports yet.
 - `components/artwork/`: the shared artwork lifecycle (`loop.ts`), WebGL ink shader, and `AsciiArtwork`; `FlashMark`, `OrbitAsciiArt`, and `FlashBackground` are its adapters. `lib/motion.ts` is the one motion policy: `allowsMotion()` combines the Pause motion control with `prefers-reduced-motion`, and its `subscribe` fires on either. The artwork loop, `FlashBackground`, and `ProductFilm` read it; the CSS side is the single `data-motion` block at the end of `app/globals.css`. `components/MotionToggle.tsx` is the control.
 - `scripts/*.test.mjs`: `node --test` unit suites. `scripts/site-server.mjs`: starts the built site with bounded readiness checks and captured output. `scripts/browser-check.mjs`: built-site browser suite.
