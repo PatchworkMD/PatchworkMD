@@ -38,12 +38,13 @@
   opacity: 0;
 }
 .twodo-eyebrow {
-  font: 600 13px var(--td-rounded);
+  font: 600 14px var(--td-rounded);
+  letter-spacing: 0.01em;
   color: var(--td-green);
 }
 .twodo-hero h1 {
   margin-top: 12px;
-  font: 800 clamp(38px, 6vw, 72px) / 0.98 var(--td-rounded);
+  font: 800 clamp(38px, 6vw, 72px) / 1.05 var(--td-rounded);
   letter-spacing: -0.03em;
   color: var(--td-ink);
 }
@@ -91,6 +92,20 @@
   border-radius: 18px;
   background: var(--td-surface);
 }
+/* The iPhone motion study sits between the hero and the board, in the
+   whiteboard page's own tokens rather than the catalogue's. */
+.twodo .product-motion-figure {
+  margin: 48px auto 0;
+  max-width: min(560px, 100%);
+}
+.twodo .product-motion-video {
+  border-color: var(--td-divider);
+  border-radius: 18px;
+}
+.twodo .product-motion-figure figcaption {
+  justify-content: center;
+  color: var(--td-muted);
+}
 .twodo-board ul {
   display: grid;
   gap: 14px;
@@ -125,7 +140,7 @@
     animation: twodo-bob 3.2s ease-in-out infinite alternate;
   }
   .twodo-marky .twodo-blink {
-    animation: twodo-blink 4.8s step-end infinite;
+    animation: twodo-blink 4.8s ease-in-out infinite;
   }
 }
 @keyframes twodo-bob {
@@ -133,16 +148,19 @@
     transform: translateY(-8px);
   }
 }
+/* A calm blink: the closed-eyes layer fades in and out instead of a
+   step-end swap, so the mascot never strobes. */
 @keyframes twodo-blink {
   0%,
-  94% {
+  90% {
     opacity: 0;
   }
-  95%,
-  97% {
+  92%,
+  94% {
     opacity: 1;
   }
-  98% {
+  96%,
+  100% {
     opacity: 0;
   }
 }

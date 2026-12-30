@@ -3,9 +3,10 @@ import { Patrick_Hand } from 'next/font/google';
 import { pageMetadata } from '../../lib/seo';
 import { SiteHeader } from '../../components/SiteChrome';
 import MotionToggle from '../../components/MotionToggle';
+import ProductFilm from '../../components/ProductFilm';
 import BetaButton from './BetaButton';
 import TwoDoFooter from './TwoDoFooter';
-import { appStoreLink, testflightLink } from './facts';
+import { appStoreLink, film, testflightLink } from './facts';
 import './2do.css';
 
 const marker = Patrick_Hand({ weight: '400', subsets: ['latin'] });
@@ -61,6 +62,7 @@ export default function TwoDo() {
             </p>
           </div>
         </section>
+        <ProductFilm film={film} name="2DO" />
         <section className="twodo-board" aria-label="A 2DO board">
           <ul className={marker.className}>
             {tasks.map(([task, done]) => (

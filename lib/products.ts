@@ -87,76 +87,6 @@ const pages = {
     ],
   },
 
-  '2d0': {
-    release: 'iOS beta · build 2 approved',
-    tagline: 'A whiteboard for your tasks.',
-    intro:
-      'A customizable task app with a whiteboard-marker character, quick capture and small celebrations for progress.',
-    links: [
-      {
-        href: 'mailto:hello@patchworkmd.dev?subject=2DO%20beta%20access',
-        label: 'Ask about beta access',
-      },
-    ],
-    preview: {
-      src: '/social/2d0-v1.png',
-      alt: '2DO product preview with a whiteboard-inspired task message',
-      caption:
-        '2DO · public product preview · current availability listed below',
-    },
-    film: {
-      src: '/2do-iphone-motion.mp4',
-      poster: '/social/2d0-v1.png',
-      label: '2DO product film showing the whiteboard app on a real iPhone',
-      caption: '2DO · iPhone motion study · 5-second silent product film',
-    },
-    benefits: [
-      [
-        'Capture and return',
-        'Write down a task, complete it, undo it, and return to your list. The Mac app also has a Quick Capture panel.',
-      ],
-      [
-        'Set your style',
-        'Choose a writing tool, ink color, mood and Marky’s personality. Sound and haptics are optional.',
-      ],
-      [
-        'On-device task storage',
-        'Task data stays on the device. The app can mirror to configured local files and writes a local widget snapshot.',
-      ],
-      [
-        'Completion feels physical',
-        'Marker streaks, a short reward animation, haptics and optional sounds make finishing the task the payoff.',
-      ],
-    ],
-    setup:
-      'Apple approved iOS 1.0 build 2 for beta testing. The newer illustrated local candidate is not uploaded. Public installation and open beta invitations are not available here; email hello@patchworkmd.dev for current beta access.',
-    faq: [
-      [
-        'Is it released?',
-        'No. TestFlight review and a public App Store release are separate steps.',
-      ],
-      [
-        'What should testers try?',
-        'Skippable onboarding, style choices, adding and completing tasks, undo, persistence after reopening, and optional sound and haptics.',
-      ],
-      [
-        'Does it sync securely between devices?',
-        'Secure cross-device sync is not included in this beta. The optional development LAN bridge is off by default and is not ready for public release.',
-      ],
-      [
-        'Are friends and referral rewards included?',
-        'No. Friends, referral upgrades and collectible rewards are planned, not active beta features.',
-      ],
-      [
-        'Where do I send feedback?',
-        'Use hello@patchworkmd.dev. Include a short description and remove private task content from screenshots.',
-      ],
-      [
-        'Can I download a Mac build here?',
-        'No. The Mac build is a private local candidate, and no public build is offered here.',
-      ],
-    ],
-  },
   dreamer: {
     release: 'In development',
     tagline: 'Continue an agent’s work.',
@@ -320,18 +250,17 @@ export const products: Product[] = [
     },
   },
   {
-    slug: '2d0',
+    slug: '2do',
     name: '2DO',
-    href: '/2d0',
+    href: '/2do',
     logo: { src: '/2do-current-icon.png', alt: '2DO app icon' },
     stage: 'In development',
     index: {
-      platform: 'Mac & iPhone',
-      summary: 'Capture tasks and keep lists on Mac and iPhone.',
+      platform: 'iPhone',
+      summary: 'Capture tasks and keep lists on your iPhone.',
       detail:
-        'Local-first storage and a whiteboard-inspired interface. Mac and iPhone releases are in preparation.',
+        'A whiteboard for your tasks, in beta on iPhone. A Mac release is in development.',
     },
-    page: pages['2d0'],
   },
   {
     slug: 'dreamer',
@@ -390,7 +319,10 @@ export const products: Product[] = [
   },
 ];
 
-const aliases = new Map([['localmodelfit', 'localmodelmatch']]);
+const aliases = new Map([
+  ['localmodelfit', 'localmodelmatch'],
+  ['2d0', '2do'],
+]);
 
 export function resolveProduct(slug: string): Resolution {
   const canonical = aliases.get(slug);

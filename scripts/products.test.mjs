@@ -10,10 +10,13 @@ import {
 } from '../lib/products.ts';
 
 test('a catalogue slug resolves to its Product page', () => {
-  const resolution = resolveProduct('2d0');
+  const resolution = resolveProduct('unicycle');
   assert.equal(resolution.kind, 'page');
-  assert.equal(resolution.product.name, '2DO');
-  assert.equal(resolution.product.page.release, 'iOS beta · build 2 approved');
+  assert.equal(resolution.product.name, 'UNICYCLE');
+  assert.equal(
+    resolution.product.page.release,
+    'Locally tested candidate · 0.1.0',
+  );
 });
 
 test('an alias permanently redirects to the canonical Product page', () => {
@@ -21,10 +24,18 @@ test('an alias permanently redirects to the canonical Product page', () => {
     kind: 'redirect',
     to: '/localmodelmatch',
   });
+  assert.deepEqual(resolveProduct('2d0'), { kind: 'redirect', to: '/2do' });
 });
 
 test('unknown slugs and hand-built Product pages are missing from the route', () => {
-  for (const slug of ['nope', 'orbit', 'openngp', 'constructor', '__proto__']) {
+  for (const slug of [
+    'nope',
+    'orbit',
+    'openngp',
+    '2do',
+    'constructor',
+    '__proto__',
+  ]) {
     assert.deepEqual(resolveProduct(slug), { kind: 'missing' }, slug);
   }
 });
@@ -34,11 +45,19 @@ test('the homepage index lists OpenNGP, 2DO, Dreamer, and Orbit with their Stage
     indexedProducts().map(({ name, href, stage }) => [name, href, stage]),
     [
       ['OpenNGP', '/openngp', 'In development'],
-      ['2DO', '/2d0', 'In development'],
+      ['2DO', '/2do', 'In development'],
       ['Dreamer', '/dreamer', 'In development'],
       ['Orbit', '/orbit', 'Release candidate'],
     ],
   );
+});
+
+test('the 2DO index states the iPhone beta, not a Mac and iPhone release', () => {
+  const twoDo = indexedProducts().find(({ name }) => name === '2DO');
+  assert.ok(twoDo, '2DO is indexed');
+  assert.equal(twoDo.index.platform, 'iPhone');
+  assert.match(twoDo.index.detail, /iPhone/);
+  assert.doesNotMatch(twoDo.index.detail, /Mac and iPhone/);
 });
 
 test('the sitemap lists every Product and nothing unknown', () => {
@@ -53,11 +72,11 @@ test('the sitemap lists every Product and nothing unknown', () => {
     .sort((a, b) => a.localeCompare(b));
   const expected = [
     '/',
-    '/2do',
     '/2do/privacy',
     '/2do/support',
     '/openngp/faq',
     '/privacy',
+    '/pullcord',
     ...products.map((product) => product.href),
   ].sort((a, b) => a.localeCompare(b));
   assert.deepEqual(paths, expected);

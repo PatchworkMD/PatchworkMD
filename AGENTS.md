@@ -4,7 +4,7 @@ Read `CONTEXT.md`, `GLOSSARY.md`, and `docs/adr/` first. `STATUS.md` holds the c
 
 ## Map
 
-- `app/page.tsx`: homepage. `app/[product]/page.tsx`: Product pages from the catalogue. `app/orbit/` and `app/openngp/`: hand-built Product pages.
+- `app/page.tsx`: homepage. `app/[product]/page.tsx`: Product pages from the catalogue. `app/orbit/`, `app/openngp/`, and `app/2do/`: hand-built Product pages (`/2do` keeps its catalogue entry for facts; `2d0` is its retired Alias). `app/pullcord/`: the Pullcord teaser page.
 - `lib/products.ts`: the Product catalogue (name, Stage, availability, Release status, links) and `resolveProduct`, the product route's seam. Pages read shared facts through `stageOf` and `availabilityOf`; editorial copy stays in the page.
 - `lib/booking.ts`, `lib/booking-config.json`: intro-call destination ([ADR 0002](docs/adr/0002-direct-cal-com-link-with-email-fallback.md)).
 - `components/`: site chrome and motion artwork. `components/ui/` is a generated shadcn kit no page imports yet.
