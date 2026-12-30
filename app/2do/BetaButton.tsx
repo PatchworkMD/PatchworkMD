@@ -1,3 +1,5 @@
+import { betaAccessUrl } from './facts';
+
 export default function BetaButton({
   href,
   storeHref = null,
@@ -13,13 +15,14 @@ export default function BetaButton({
       </a>
     );
   }
+  // With no public TestFlight invite yet, beta access is a real email away.
   return href ? (
     <a className="twodo-beta" href={href}>
       Join the TestFlight beta
     </a>
   ) : (
-    <button className="twodo-beta" type="button" disabled>
-      beta opens soon
-    </button>
+    <a className="twodo-beta" href={betaAccessUrl}>
+      Ask about beta access
+    </a>
   );
 }

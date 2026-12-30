@@ -195,18 +195,21 @@ const runningAnimations = (page) =>
 
 describe('routes and metadata', () => {
   test('a catalogue Product page renders with canonical and social metadata', async () => {
-    const response = await fetch(`${base}/2d0`);
+    const response = await fetch(`${base}/unicycle`);
     assert.equal(response.status, 200);
     const html = await response.text();
     assert.match(
       html,
-      /<link rel="canonical" href="https:\/\/patchworkmd\.dev\/2d0"/,
+      /<link rel="canonical" href="https:\/\/patchworkmd\.dev\/unicycle"/,
     );
     assert.match(
       html,
-      /<meta property="og:url" content="https:\/\/patchworkmd\.dev\/2d0"/,
+      /<meta property="og:url" content="https:\/\/patchworkmd\.dev\/unicycle"/,
     );
-    assert.match(html, /<title>2DO — A whiteboard for your tasks\.<\/title>/);
+    assert.match(
+      html,
+      /<title>UNICYCLE — Track requests between agents\.<\/title>/,
+    );
   });
 
   test('an Alias permanently redirects and an unknown slug is 404', async () => {
@@ -215,6 +218,12 @@ describe('routes and metadata', () => {
     assert.equal(
       new URL(alias.headers.get('location'), base).pathname,
       '/localmodelmatch',
+    );
+    const retired2d0 = await fetch(`${base}/2d0`, { redirect: 'manual' });
+    assert.equal(retired2d0.status, 308);
+    assert.equal(
+      new URL(retired2d0.headers.get('location'), base).pathname,
+      '/2do',
     );
     assert.equal((await fetch(`${base}/not-a-product`)).status, 404);
   });
@@ -263,7 +272,7 @@ describe('routes and metadata', () => {
     const paths = [
       ...sitemap.matchAll(/<loc>https:\/\/patchworkmd\.dev(\/[^<]*)<\/loc>/g),
     ].map(([, path]) => path);
-    const twoDo = ['/2d0', '/2do', '/2do/privacy', '/2do/support'];
+    const twoDo = ['/2do', '/2do/privacy', '/2do/support'];
     for (const path of twoDo) assert.ok(paths.includes(path), path);
     for (const path of paths) {
       const response = await fetch(base + path);
@@ -310,22 +319,43 @@ describe('routes and metadata', () => {
     assert.match(app, /href="\/2do\/support"/);
     for (const fact of [
       'Remove Ads',
-      '$1.99',
       '2DO Plus',
-      '$2.99 a month',
-      '7-day free trial',
-      '$19.99',
+      'a 3-month plan',
+      'a one-time lifetime purchase',
+      'still unlocks and restores',
       'There is no account',
+      'Paper Scans',
+      'Live Text',
+      'nothing is uploaded',
+      'Calendar and Reminders',
+      'never leaves your device',
       'TelemetryDeck',
       'no personal data',
       'no cross-app tracking',
       'Google AdMob',
       'non-personalized ads only',
       'App Tracking Transparency',
+      'asks once whether the ad may be picked for you',
+      'never at first launch',
+      'Apple calls',
       'does not load the ad SDK',
       'support@patchworkmd.dev',
     ])
       assert.ok(privacy.includes(fact), `privacy states ${fact}`);
+    assert.ok(
+      !privacy.includes('does not ask for App Tracking Transparency'),
+      'privacy no longer says 2DO never asks to track',
+    );
+    for (const retired of ['$1.99', '$2.99', '$19.99', '7-day free trial'])
+      assert.ok(
+        !privacy.includes(retired) && !support.includes(retired),
+        `retired 1.1 price "${retired}" no longer appears`,
+      );
+    for (const fact of [
+      'Unlimited Paper Scans, stats, and boards',
+      'Importing from Calendar and Reminders is free for everyone',
+    ])
+      assert.ok(support.includes(fact), `support states ${fact}`);
     assert.match(privacy, /id="ads"/);
     assert.ok(!privacy.includes('[AD SDK]'), 'ad SDK placeholder filled');
     assert.match(privacy, /href="https:\/\/policies\.google\.com\/privacy"/);
@@ -341,7 +371,7 @@ describe('routes and metadata', () => {
 });
 
 describe('2DO landing page', () => {
-  test('Marky leads in the app colors with one beta button that waits for the TestFlight link', async () => {
+  test('Marky leads in the app colors with one live beta-access button', async () => {
     const { page, errors } = await open('/2do');
     const hero = page.locator('.twodo-hero');
     assert.equal(
@@ -357,17 +387,24 @@ describe('2DO landing page', () => {
       'Whiteboard ink token',
     );
     assert.ok(await page.getByRole('img', { name: /^Marky/ }).isVisible());
-    const actions = page.locator('main a, main button');
+    const actions = page.locator('main .twodo-beta');
     assert.equal(await actions.count(), 1, 'exactly one call to action');
-    assert.equal(
-      (await actions.first().textContent()).trim(),
-      'beta opens soon',
+    const cta = actions.first();
+    assert.equal((await cta.textContent()).trim(), 'Ask about beta access');
+    assert.match(
+      await cta.getAttribute('href'),
+      /^mailto:hello@patchworkmd\.dev\?subject=2DO%20beta%20access$/,
+      'the live beta-access destination from the catalogue facts',
     );
-    assert.equal(await actions.first().isDisabled(), true);
+    const box = await cta.boundingBox();
+    assert.ok(
+      box && box.height >= 44 && box.x >= 0 && box.x + box.width <= 1440,
+      'the beta button keeps a 44px target',
+    );
     assert.equal(
       await page
         .locator(
-          'input, form, a[href^="mailto:"], .intro-call-button, header nav',
+          'main input, main form, .intro-call-button, .product-cta, header nav',
         )
         .count(),
       0,
@@ -391,6 +428,58 @@ describe('2DO landing page', () => {
     assert.ok(await page.getByRole('img', { name: /^Marky/ }).isVisible());
     assert.deepEqual(errors, []);
     await page.close();
+  });
+});
+
+describe('Pullcord teaser', () => {
+  test('the pointer demo measures real input-to-frame latency', async () => {
+    const { page, errors } = await open('/pullcord');
+    const area = page.locator('.cursor-stage-area');
+    const readout = page.locator('.cursor-readout');
+    assert.equal(await readout.textContent(), 'waiting for input');
+    const box = await area.boundingBox();
+    assert.ok(box, 'the demo stage renders');
+    await page.mouse.move(box.x + box.width * 0.25, box.y + box.height * 0.3);
+    await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.6);
+    await page.waitForTimeout(250);
+    assert.match(
+      await readout.textContent(),
+      /input → frame \d+ ms/,
+      'the readout reports a measured latency',
+    );
+    const cursorBox = await page.locator('.mac-cursor').boundingBox();
+    assert.ok(
+      cursorBox &&
+        cursorBox.x >= box.x - 1 &&
+        cursorBox.x <= box.x + box.width &&
+        cursorBox.y >= box.y - 1,
+      'the Mac pointer follows the input inside the stage',
+    );
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  test('the teaser states honest availability and collects nothing', async () => {
+    const response = await fetch(`${base}/pullcord`);
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.match(
+      html,
+      /<link rel="canonical" href="https:\/\/patchworkmd\.dev\/pullcord"/,
+    );
+    const markup = html.replace(/<script[\s\S]*?<\/script>/g, '');
+    assert.match(markup, /in development/i, 'states the stage');
+    assert.doesNotMatch(markup, /<form|<input/i, 'no waitlist form');
+    assert.match(
+      markup,
+      /href="mailto:hello@patchworkmd\.dev\?subject=Pullcord%20early%20access"/,
+      'early access is the approved email fallback',
+    );
+    assert.doesNotMatch(
+      markup,
+      /src="https?:/i,
+      'no external assets: every source loads from this site',
+    );
   });
 });
 
@@ -437,7 +526,7 @@ describe('layout, keyboard, and booking at every width', () => {
       for (const path of [
         '/orbit',
         '/privacy',
-        '/2d0',
+        '/pullcord',
         '/2do',
         '/2do/privacy',
         '/2do/support',
@@ -631,7 +720,7 @@ describe('site-wide pause', () => {
       window.__sameDocument = true;
     });
     await page.locator('.background-pause').click();
-    await page.locator('.project a[href="/2d0"]').click();
+    await page.locator('.project a[href="/2do"]').click();
     const video = page.locator('video');
     await video.waitFor();
     await page.waitForTimeout(800);
@@ -685,7 +774,7 @@ describe('2DO product film', () => {
   for (const width of widths) {
     test(`${width}px: autoplays only with motion permission and toggles by keyboard`, async () => {
       for (const reducedMotion of ['no-preference', 'reduce']) {
-        const { page, errors } = await open('/2d0', {
+        const { page, errors } = await open('/2do', {
           viewport: { width, height: 900 },
           reducedMotion,
         });
@@ -715,7 +804,7 @@ describe('2DO product film', () => {
   }
 
   test('reduced motion turned on while playing pauses the film', async () => {
-    const { page } = await open('/2d0');
+    const { page } = await open('/2do');
     const video = page.locator('video');
     await page.waitForTimeout(600);
     assert.equal(await video.evaluate((element) => element.paused), false);
@@ -731,7 +820,7 @@ describe('2DO product film', () => {
     await page.route('**/*.mp4', (route) =>
       available ? route.continue() : route.abort(),
     );
-    await page.goto(`${base}/2d0`, { waitUntil: 'networkidle' });
+    await page.goto(`${base}/2do`, { waitUntil: 'networkidle' });
     const status = page.locator('output.film-status');
     const retry = page.locator('.film-toggle');
     await filmSettles(page, 'failed', { media: 'error' });
@@ -771,7 +860,7 @@ describe('2DO product film', () => {
       await held;
       await route.continue();
     });
-    await page.goto(`${base}/2d0`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${base}/2do`, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() =>
       Object.keys(document.querySelector('.background-pause')).some((key) =>
         key.startsWith('__reactProps'),

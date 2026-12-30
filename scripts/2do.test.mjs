@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { TESTFLIGHT_URL, testflightLink } from '../app/2do/facts.ts';
+import {
+  TESTFLIGHT_URL,
+  betaAccessUrl,
+  testflightLink,
+} from '../app/2do/facts.ts';
 
 test('a TestFlight placeholder or blank link means the beta is not open yet', () => {
   assert.equal(testflightLink('[TESTFLIGHT LINK]'), null);
@@ -22,4 +26,15 @@ test('only a public TestFlight invite link is accepted', () => {
     'https://apps.apple.com/join/AbC123xy',
   ])
     assert.throws(() => testflightLink(value), /TestFlight/, value);
+});
+
+test('beta access falls back to the recorded email, not a dead button', () => {
+  const url = new URL(betaAccessUrl);
+  assert.equal(url.protocol, 'mailto:');
+  assert.equal(
+    url.pathname,
+    'hello@patchworkmd.dev',
+    'the address recorded for 2DO beta requests',
+  );
+  assert.equal(url.searchParams.get('subject'), '2DO beta access');
 });

@@ -178,14 +178,18 @@ test('the product film renders without autoplay and with a play control and empt
   assert.match(markup, /<output[^>]*><\/output>/);
 });
 
-test('the 2DO beta button waits for the TestFlight link, then links to it', async () => {
+test('the 2DO beta button falls back to live beta access while the TestFlight link is unset', async () => {
   const { default: BetaButton } = await import('../app/2do/BetaButton.tsx');
+  const { betaAccessUrl } = await import('../app/2do/facts.ts');
   const waiting = html(BetaButton, { href: null });
   assert.match(
     waiting,
-    /<button[^>]*disabled=""[^>]*>beta opens soon<\/button>/,
+    new RegExp(
+      `<a [^>]*href="${betaAccessUrl.replaceAll('?', '\\?')}"[^>]*>Ask about beta access</a>`,
+    ),
   );
-  assert.doesNotMatch(waiting, /<a /);
+  assert.doesNotMatch(waiting, /<button/);
+  assert.doesNotMatch(waiting, /disabled/);
   const open = html(BetaButton, {
     href: 'https://testflight.apple.com/join/AbC123xy',
   });
@@ -193,7 +197,7 @@ test('the 2DO beta button waits for the TestFlight link, then links to it', asyn
     open,
     /<a [^>]*href="https:\/\/testflight\.apple\.com\/join\/AbC123xy"[^>]*>Join the TestFlight beta<\/a>/,
   );
-  assert.doesNotMatch(open, /<button/);
+  assert.doesNotMatch(open, /beta access/);
 });
 
 test('the App Store button replaces the beta button once the store link is set', async () => {

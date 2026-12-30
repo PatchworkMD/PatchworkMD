@@ -3,7 +3,7 @@ import { pageMetadata } from '../../../lib/seo';
 import { SiteHeader } from '../../../components/SiteChrome';
 import TwoDoFooter from '../TwoDoFooter';
 import SupportEmail from '../SupportEmail';
-import { appleCancelUrl, appleRefundUrl, prices } from '../facts';
+import { appleCancelUrl, appleRefundUrl, plans } from '../facts';
 
 export const metadata = pageMetadata(
   '2DO support',
@@ -19,11 +19,15 @@ const questions = [
   ],
   [
     'What does Remove Ads do?',
-    `It is a one-time ${prices.removeAds} purchase that removes ads from 2DO.`,
+    `A one-time purchase that removes ads from 2DO. If you bought it earlier, it still unlocks and restores at no charge.`,
+  ],
+  [
+    'What does 2DO Plus include?',
+    'Unlimited Paper Scans, stats, and boards. Importing from Calendar and Reminders is free for everyone.',
   ],
   [
     'What does 2DO Plus cost?',
-    `${prices.plusMonthly}, with a ${prices.trial}. There is also a one-time lifetime option for ${prices.plusLifetime}. Apple shows the price in your currency before you buy.`,
+    `${plans.plus} comes as ${plans.threeMonth} or ${plans.lifetime}. Apple shows the price in your currency before you buy. If you bought ${plans.earlierMonthly} earlier, it still works and restores.`,
   ],
   [
     'When does a subscription renew?',
@@ -31,7 +35,7 @@ const questions = [
   ],
   [
     'Does 2DO track me?',
-    'No cross-app tracking. Ads come from Google AdMob, non-personalized, without the advertising identifier. Anonymized usage signals go to TelemetryDeck without personal data. The privacy policy has the details.',
+    'Only if you allow it. 2DO asks once whether the one ad may be picked for you. If you say yes, Google AdMob may use your advertising identifier to pick the ad, which Apple calls tracking. If you say no, the ad is non-personalized and the advertising identifier is not used. Anonymized usage signals go to TelemetryDeck without personal data. The privacy policy has the details.',
   ],
 ] as const;
 

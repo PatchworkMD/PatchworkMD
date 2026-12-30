@@ -3,7 +3,7 @@ import { pageMetadata } from '../../../lib/seo';
 import { SiteHeader } from '../../../components/SiteChrome';
 import TwoDoFooter from '../TwoDoFooter';
 import SupportEmail from '../SupportEmail';
-import { prices } from '../facts';
+import { plans } from '../facts';
 
 export const metadata = pageMetadata(
   '2DO privacy policy',
@@ -31,13 +31,34 @@ export default function TwoDoPrivacy() {
           <h2>The short version</h2>
           <p>
             Your tasks stay on your device. There is no account, so there is
-            nothing to sign up for and no profile of you on a server.
+            nothing to sign up for and no profile of you on a server. The free
+            version shows one small ad. 2DO asks once whether that ad may be
+            picked for you, and it works the same if you say no.
           </p>
         </section>
         <section>
           <h2>Your tasks</h2>
           <p>
             Tasks and settings are stored on your device. I do not receive them.
+          </p>
+        </section>
+        <section>
+          <h2>Camera</h2>
+          <p>
+            Paper Scans use the camera to photograph a paper list, and Live Text
+            reads the words on your device. Scans and their text stay on your
+            device; nothing is uploaded. The camera is used only while you are
+            scanning, and 2DO asks for permission the first time you scan.
+          </p>
+        </section>
+        <section>
+          <h2>Calendar and Reminders</h2>
+          <p>
+            Importing from Calendar and Reminders is optional and free. 2DO
+            reads your events on your device, and only when you ask, so you can
+            add them as tasks. A task you schedule can be written back to your
+            calendar; 2DO adds what you schedule and changes nothing else.
+            Calendar and Reminders data never leaves your device.
           </p>
         </section>
         <section>
@@ -53,10 +74,21 @@ export default function TwoDoPrivacy() {
           <h2>Ads</h2>
           <p>
             The free version of 2DO shows one small banner ad on the task list
-            screen. Google AdMob provides the ads. I request non-personalized
-            ads only. 2DO does not use the iOS advertising identifier (IDFA),
-            does not ask for App Tracking Transparency permission, and does no
-            cross-app tracking.
+            screen. Google AdMob provides the ads.
+          </p>
+          <p>
+            2DO asks once whether the ad may be picked for you, with Apple’s App
+            Tracking Transparency prompt. It asks after you have finished a task
+            and opened the app again, never at first launch. If you allow it,
+            Google may use your device’s advertising identifier (IDFA) and data
+            from other companies’ apps and websites to pick the ad. Apple calls
+            this tracking.
+          </p>
+          <p>
+            If you say no, or before you are asked, I request non-personalized
+            ads only and the advertising identifier is not used. You can change
+            your answer at any time in the iPhone’s Settings, under Privacy
+            &amp; Security, then Tracking.
           </p>
           <p>
             Your tasks, list names, and anything else you type in 2DO stay on
@@ -101,10 +133,13 @@ export default function TwoDoPrivacy() {
         <section>
           <h2>Purchases</h2>
           <p>
-            Everything in 2DO is optional to buy: a one-time Remove Ads purchase
-            ({prices.removeAds}), and the 2DO Plus subscription at{' '}
-            {prices.plusMonthly} with a {prices.trial}. 2DO Plus is also
-            available as a one-time lifetime purchase ({prices.plusLifetime}).
+            Everything in 2DO is optional to buy. {plans.plus} comes as{' '}
+            {plans.threeMonth} or {plans.lifetime}, and Apple shows the price in
+            your currency before you buy.
+          </p>
+          <p>
+            If you bought {plans.removeAds} or {plans.earlierMonthly} earlier,
+            it still unlocks and restores at no charge.
           </p>
           <p>
             Apple processes every purchase. I do not receive your payment
