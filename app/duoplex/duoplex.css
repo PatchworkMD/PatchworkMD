@@ -1,15 +1,15 @@
-/* Pullcord teaser — the calm-instrument voice on the site's editorial system.
+/* Duoplex teaser — the calm-instrument voice on the site's editorial system.
    Every color is a site role token; the page adds no palette of its own. */
 
-.pullcord-cover {
+.duoplex-cover {
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
   gap: clamp(32px, 5vw, 72px);
   align-items: center;
 }
-.pullcord-copy .bio {
+.duoplex-copy .bio {
   max-width: 46ch;
 }
-.pullcord-cta {
+.duoplex-cta {
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -23,18 +23,18 @@
   line-height: 1.4;
   text-decoration: none;
 }
-.pullcord-cta:visited {
+.duoplex-cta:visited {
   color: var(--surface);
 }
-.pullcord-cta:hover {
+.duoplex-cta:hover {
   background: var(--surface);
   color: var(--ink);
 }
-.pullcord-cta:focus-visible {
+.duoplex-cta:focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 3px;
 }
-.pullcord-note {
+.duoplex-note {
   margin-top: 20px;
   color: var(--muted);
   font-size: 14px;
@@ -106,7 +106,7 @@
 }
 
 @media (max-width: 900px) {
-  .pullcord-cover {
+  .duoplex-cover {
     grid-template-columns: minmax(0, 1fr);
   }
   .cursor-stage-area {

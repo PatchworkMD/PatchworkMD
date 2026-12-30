@@ -431,9 +431,18 @@ describe('2DO landing page', () => {
   });
 });
 
-describe('Pullcord teaser', () => {
+describe('Duoplex teaser', () => {
+  test('the retired /pullcord slug permanently redirects to Duoplex', async () => {
+    const alias = await fetch(`${base}/pullcord`, { redirect: 'manual' });
+    assert.equal(alias.status, 308);
+    assert.equal(
+      new URL(alias.headers.get('location'), base).pathname,
+      '/duoplex',
+    );
+  });
+
   test('the pointer demo measures real input-to-frame latency', async () => {
-    const { page, errors } = await open('/pullcord');
+    const { page, errors } = await open('/duoplex');
     const area = page.locator('.cursor-stage-area');
     const readout = page.locator('.cursor-readout');
     assert.equal(await readout.textContent(), 'waiting for input');
@@ -460,19 +469,19 @@ describe('Pullcord teaser', () => {
   });
 
   test('the teaser states honest availability and collects nothing', async () => {
-    const response = await fetch(`${base}/pullcord`);
+    const response = await fetch(`${base}/duoplex`);
     assert.equal(response.status, 200);
     const html = await response.text();
     assert.match(
       html,
-      /<link rel="canonical" href="https:\/\/patchworkmd\.dev\/pullcord"/,
+      /<link rel="canonical" href="https:\/\/patchworkmd\.dev\/duoplex"/,
     );
     const markup = html.replace(/<script[\s\S]*?<\/script>/g, '');
     assert.match(markup, /in development/i, 'states the stage');
     assert.doesNotMatch(markup, /<form|<input/i, 'no waitlist form');
     assert.match(
       markup,
-      /href="mailto:hello@patchworkmd\.dev\?subject=Pullcord%20early%20access"/,
+      /href="mailto:hello@patchworkmd\.dev\?subject=Duoplex%20early%20access"/,
       'early access is the approved email fallback',
     );
     assert.doesNotMatch(
@@ -526,7 +535,7 @@ describe('layout, keyboard, and booking at every width', () => {
       for (const path of [
         '/orbit',
         '/privacy',
-        '/pullcord',
+        '/duoplex',
         '/2do',
         '/2do/privacy',
         '/2do/support',

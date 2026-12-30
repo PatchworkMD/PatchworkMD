@@ -15,6 +15,7 @@ Independent software for Mac, the web, and campaign teams.
 | [OpenNGP](https://patchworkmd.dev/openngp)     | Fundraising and organizing software with separate campaign workspaces. | In development    |
 | [Dreamer](https://patchworkmd.dev/dreamer)     | Agent handoffs, reviewable work, and useful context between sessions.  | In development    |
 | [2DO](https://patchworkmd.dev/2do)             | Capture tasks and keep lists on your iPhone.                           | In development    |
+| [Duoplex](https://patchworkmd.dev/duoplex)     | Fold your phone into a 60 fps Mac screen.                              | In development    |
 
 ## The throughline
 

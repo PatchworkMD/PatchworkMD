@@ -30,9 +30,9 @@ _Avoid_: Old URL, legacy route
 The task app for iPhone, with a Mac release in development. Its Product slug is `2do`; the retired `2d0` slug is an Alias that permanently redirects. `/2do` is its landing page, with Marky (the app's marker mascot), the iPhone motion film, and one beta-access button; `/2do/privacy` and `/2do/support` are its App Store pages. Plans (names, not restated prices), the support email, the beta-access link, the film facts, and `TESTFLIGHT_URL` live in `app/2do/facts.ts`.
 _Avoid_: 2D0, 2do, ToDo
 
-**Pullcord**:
-The remote-Mac instrument for iPhone and iPad: it streams a Mac's screen and sound and gives thumbs a keyboard and trackpad. `/pullcord` is its teaser page; the working name "Pullcord" is a placeholder until the final public name is picked.
-_Avoid_: Pull cord, PullCord
+**Duoplex**:
+The remote-Mac instrument for iPhone and iPad: it streams a Mac's screen and sound at up to 60 fps and gives thumbs a keyboard and trackpad. "Mac on Duo" is the pitch; `/duoplex` is its teaser page, and its facts live in the Product catalogue. `Pullcord`, the retired working name, survives only as the `/pullcord` permanent redirect.
+_Avoid_: Pullcord, Pull cord, Duo Plex
 
 **LocalModelMatch**:
 The runtime-aware model-fit web app.
