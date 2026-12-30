@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import {
   availabilityOf,
   indexedProducts,
+  nameOf,
   products,
   resolveProduct,
   stageOf,
@@ -76,7 +77,6 @@ test('the sitemap lists every Product and nothing unknown', () => {
     '/2do/support',
     '/openngp/faq',
     '/privacy',
-    '/pullcord',
     ...products.map((product) => product.href),
   ].sort((a, b) => a.localeCompare(b));
   assert.deepEqual(paths, expected);
@@ -86,6 +86,12 @@ test('hand-built Product pages read their Stage from the catalogue', () => {
   assert.equal(stageOf('orbit'), 'Release candidate');
   assert.equal(stageOf('openngp'), 'In development');
   assert.throws(() => stageOf('type-b'), /No Stage recorded for type-b/);
+});
+
+test('the Duoplex catalogue entry owns the teaser facts', () => {
+  assert.equal(nameOf('duoplex'), 'Duoplex');
+  assert.equal(stageOf('duoplex'), 'In development');
+  assert.equal(availabilityOf('duoplex'), 'Early access by email');
 });
 
 test('a Product without its own Release status shows its Stage', () => {

@@ -313,6 +313,13 @@ export const products: Product[] = [
     page: pages.unicycle,
   },
   {
+    slug: 'duoplex',
+    name: 'Duoplex',
+    href: '/duoplex',
+    stage: 'In development',
+    availability: 'Early access by email',
+  },
+  {
     slug: 'app-design-research',
     name: 'App Design Research',
     href: '/app-design-research',
@@ -334,6 +341,12 @@ export function resolveProduct(slug: string): Resolution {
     kind: 'page',
     product: { ...product, page: { ...product.page, release } },
   };
+}
+
+export function nameOf(slug: string): string {
+  const name = productFact(slug).name;
+  if (!name) throw new Error(`No name recorded for ${slug}`);
+  return name;
 }
 
 export function stageOf(slug: string): Stage {
